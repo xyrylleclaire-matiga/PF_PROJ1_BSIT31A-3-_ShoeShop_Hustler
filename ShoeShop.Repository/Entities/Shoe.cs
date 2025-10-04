@@ -15,6 +15,11 @@ namespace ShoeShop.Repository.Entities
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public int Id { get; set; }
 
+        // [ADDED] Foreign Key to Supplier (Kinakailangan ng Service project)
+        [Required]
+        [ForeignKey(nameof(Supplier))]
+        public int SupplierId { get; set; }
+
         [Required]
         [MaxLength(200)]
         public string Name { get; set; } = string.Empty;
@@ -39,7 +44,10 @@ namespace ShoeShop.Repository.Entities
 
         public DateTime CreatedDate { get; set; } = DateTime.Now;
 
-        // Navigation property
+        // [ADDED] Navigation property for Supplier (Fixes CS1061)
+        public virtual Supplier Supplier { get; set; } = null!;
+
+        // Navigation property for color variations
         public virtual ICollection<ShoeColorVariation> ColorVariations { get; set; } = new List<ShoeColorVariation>();
     }
 }

@@ -16,18 +16,28 @@ namespace ShoeShop.Repository.Entities
 
         [Required]
         [MaxLength(200)]
-        public string Name { get; set; } = string.Empty;
+        // Pinalitan ang 'Name' ng 'CompanyName' para tugma sa Service error CS0117/CS1061
+        public string CompanyName { get; set; } = string.Empty;
 
         [MaxLength(200)]
-        public string? ContactEmail { get; set; }
+        // Idinagdag ang 'ContactPerson'
+        public string? ContactPerson { get; set; }
+
+        [MaxLength(200)]
+        // Pinalitan ang 'ContactEmail' ng 'Email' para tugma sa Service error
+        public string? Email { get; set; }
 
         [MaxLength(20)]
-        public string? ContactPhone { get; set; }
+        // Pinalitan ang 'ContactPhone' ng 'Phone' para tugma sa Service error
+        public string? Phone { get; set; }
 
         [MaxLength(500)]
         public string? Address { get; set; }
 
         public bool IsActive { get; set; } = true;
+
+        // Navigation property (Kinakailangan dahil sa error 'Supplier' does not contain a definition for 'Shoes')
+        public virtual ICollection<Shoe> Shoes { get; set; } = new List<Shoe>();
 
         // Navigation property
         public virtual ICollection<PurchaseOrder> PurchaseOrders { get; set; } = new List<PurchaseOrder>();

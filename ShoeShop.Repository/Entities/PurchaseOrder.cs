@@ -26,15 +26,25 @@ namespace ShoeShop.Repository.Entities
 
         public DateTime OrderDate { get; set; } = DateTime.Now;
 
-        public DateTime ExpectedDate { get; set; }
+        // Pinalitan ang 'ExpectedDate' ng 'ExpectedDeliveryDate' para tugma sa Service error
+        public DateTime ExpectedDeliveryDate { get; set; }
+
+        // Idinagdag ang 'Notes' (Kinakailangan dahil sa error CS0117)
+        [MaxLength(500)]
+        public string? Notes { get; set; }
 
         public OrderStatus Status { get; set; } = OrderStatus.Pending;
+
+        // Idinagdag ang 'ActualDeliveryDate' (Kinakailangan dahil sa error CS1061 sa PurchaseOrderService.cs(146,44))
+        public DateTime? ActualDeliveryDate { get; set; }
 
         [Column(TypeName = "decimal(18,2)")]
         public decimal TotalAmount { get; set; }
 
         // Navigation properties
         public virtual Supplier Supplier { get; set; } = null!;
-        public virtual ICollection<PurchaseOrderItem> OrderItems { get; set; } = new List<PurchaseOrderItem>();
+
+        // Pinalitan ang 'OrderItems' ng 'PurchaseOrderItems' para tugma sa Service error CS1061
+        public virtual ICollection<PurchaseOrderItem> PurchaseOrderItems { get; set; } = new List<PurchaseOrderItem>();
     }
 }
