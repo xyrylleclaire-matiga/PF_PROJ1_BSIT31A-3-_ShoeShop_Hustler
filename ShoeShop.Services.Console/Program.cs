@@ -10,8 +10,8 @@ namespace ShoeShop.Repository.Console
         static async Task Main(string[] args)
         {
             System.Console.WriteLine("╔═══════════════════════════════════════════════════════════╗");
-            System.Console.WriteLine("║   SHOE SHOP REPOSITORY LAYER - TESTING CONSOLE           ║");
-            System.Console.WriteLine("║   Student A: Database & Entity Framework Testing          ║");
+            System.Console.WriteLine("║   SHOE SHOP REPOSITORY LAYER - TESTING CONSOLE           ║");
+            System.Console.WriteLine("║   Student A: Database & Entity Framework Testing          ║");
             System.Console.WriteLine("╚═══════════════════════════════════════════════════════════╝\n");
 
             // Setup DbContext with SQLite for testing
@@ -40,7 +40,7 @@ namespace ShoeShop.Repository.Console
             await TestComplexQueries(context);
 
             System.Console.WriteLine("\n╔═══════════════════════════════════════════════════════════╗");
-            System.Console.WriteLine("║   ALL TESTS COMPLETED SUCCESSFULLY! ✓                     ║");
+            System.Console.WriteLine("║   ALL TESTS COMPLETED SUCCESSFULLY! ✓                     ║");
             System.Console.WriteLine("╚═══════════════════════════════════════════════════════════╝");
             System.Console.WriteLine("\nPress any key to exit...");
             System.Console.ReadKey();
@@ -49,7 +49,7 @@ namespace ShoeShop.Repository.Console
         static async Task TestDisplayShoes(ShoeShopDbContext context)
         {
             System.Console.WriteLine("┌─────────────────────────────────────────────────────────┐");
-            System.Console.WriteLine("│ TEST 1: Display All Shoes                               │");
+            System.Console.WriteLine("│ TEST 1: Display All Shoes                               │");
             System.Console.WriteLine("└─────────────────────────────────────────────────────────┘");
 
             var shoes = await context.Shoes
@@ -77,7 +77,7 @@ namespace ShoeShop.Repository.Console
         static async Task TestShoesWithColors(ShoeShopDbContext context)
         {
             System.Console.WriteLine("┌─────────────────────────────────────────────────────────┐");
-            System.Console.WriteLine("│ TEST 2: Shoes with Color Variations and Stock Levels   │");
+            System.Console.WriteLine("│ TEST 2: Shoes with Color Variations and Stock Levels   │");
             System.Console.WriteLine("└─────────────────────────────────────────────────────────┘");
 
             var shoesWithColors = await context.Shoes
@@ -89,14 +89,14 @@ namespace ShoeShop.Repository.Console
             foreach (var shoe in shoesWithColors)
             {
                 System.Console.WriteLine($"\n📦 {shoe.Brand} - {shoe.Name}");
-                System.Console.WriteLine($"   Cost: ${shoe.Cost:F2} | Price: ${shoe.Price:F2}");
-                System.Console.WriteLine("   Color Variations:");
+                System.Console.WriteLine($"   Cost: ${shoe.Cost:F2} | Price: ${shoe.Price:F2}");
+                System.Console.WriteLine("   Color Variations:");
 
                 foreach (var color in shoe.ColorVariations)
                 {
                     var stockIcon = color.StockQuantity <= color.ReorderLevel ? "⚠️" : "✓";
                     var stockStatus = color.StockQuantity <= color.ReorderLevel ? "LOW STOCK" : "In Stock";
-                    System.Console.WriteLine($"      {stockIcon} {color.ColorName,-15} {color.HexCode,-10} Stock: {color.StockQuantity,3} units - {stockStatus}");
+                    System.Console.WriteLine($"      {stockIcon} {color.ColorName,-15} {color.HexCode,-10} Stock: {color.StockQuantity,3} units - {stockStatus}");
                 }
             }
             System.Console.WriteLine();
@@ -105,7 +105,7 @@ namespace ShoeShop.Repository.Console
         static async Task TestLowStockAlert(ShoeShopDbContext context)
         {
             System.Console.WriteLine("┌─────────────────────────────────────────────────────────┐");
-            System.Console.WriteLine("│ TEST 3: Low Stock Alert System                         │");
+            System.Console.WriteLine("│ TEST 3: Low Stock Alert System                         │");
             System.Console.WriteLine("└─────────────────────────────────────────────────────────┘");
 
             var lowStock = await context.ShoeColorVariations
@@ -114,7 +114,7 @@ namespace ShoeShop.Repository.Console
                 .OrderBy(cv => cv.StockQuantity)
                 .ToListAsync();
 
-            System.Console.WriteLine($"⚠️  Items Requiring Reorder: {lowStock.Count}\n");
+            System.Console.WriteLine($"⚠️  Items Requiring Reorder: {lowStock.Count}\n");
 
             if (lowStock.Any())
             {
@@ -137,7 +137,7 @@ namespace ShoeShop.Repository.Console
         static async Task TestDisplaySuppliers(ShoeShopDbContext context)
         {
             System.Console.WriteLine("┌─────────────────────────────────────────────────────────┐");
-            System.Console.WriteLine("│ TEST 4: Display All Suppliers                          │");
+            System.Console.WriteLine("│ TEST 4: Display All Suppliers                          │");
             System.Console.WriteLine("└─────────────────────────────────────────────────────────┘");
 
             var suppliers = await context.Suppliers
@@ -148,22 +148,24 @@ namespace ShoeShop.Repository.Console
 
             foreach (var supplier in suppliers)
             {
-                System.Console.WriteLine($"🏢 [{supplier.Id}] {supplier.Name}");
-                System.Console.WriteLine($"   📧 Email: {supplier.ContactEmail}");
-                System.Console.WriteLine($"   📞 Phone: {supplier.ContactPhone}");
-                System.Console.WriteLine($"   📍 Address: {supplier.Address}\n");
+                // FIXES CS1061: Name -> CompanyName, ContactEmail -> Email, ContactPhone -> Phone
+                System.Console.WriteLine($"🏢 [{supplier.Id}] {supplier.CompanyName}");
+                System.Console.WriteLine($"   📧 Email: {supplier.Email}");
+                System.Console.WriteLine($"   📞 Phone: {supplier.Phone}");
+                System.Console.WriteLine($"   📍 Address: {supplier.Address}\n");
             }
         }
 
         static async Task TestDisplayPurchaseOrders(ShoeShopDbContext context)
         {
             System.Console.WriteLine("┌─────────────────────────────────────────────────────────┐");
-            System.Console.WriteLine("│ TEST 5: Display Purchase Orders with Details           │");
+            System.Console.WriteLine("│ TEST 5: Display Purchase Orders with Details           │");
             System.Console.WriteLine("└─────────────────────────────────────────────────────────┘");
 
             var orders = await context.PurchaseOrders
                 .Include(po => po.Supplier)
-                .Include(po => po.OrderItems)
+                // FIXES CS1061: OrderItems -> PurchaseOrderItems
+                .Include(po => po.PurchaseOrderItems)
                     .ThenInclude(oi => oi.ShoeColorVariation)
                         .ThenInclude(cv => cv.Shoe)
                 .ToListAsync();
@@ -172,15 +174,18 @@ namespace ShoeShop.Repository.Console
 
             foreach (var order in orders)
             {
-                System.Console.WriteLine($"📋 {order.OrderNumber} - {order.Supplier.Name}");
-                System.Console.WriteLine($"   Status: {order.Status} | Total: ${order.TotalAmount:F2}");
-                System.Console.WriteLine($"   Order Date: {order.OrderDate:yyyy-MM-dd} | Expected: {order.ExpectedDate:yyyy-MM-dd}");
-                System.Console.WriteLine("   Items:");
+                // FIXES CS1061: order.Supplier.Name -> order.Supplier.CompanyName
+                System.Console.WriteLine($"📋 {order.OrderNumber} - {order.Supplier.CompanyName}");
+                System.Console.WriteLine($"   Status: {order.Status} | Total: ${order.TotalAmount:F2}");
+                // FIXES CS0117/CS1061: ExpectedDate -> ExpectedDeliveryDate
+                System.Console.WriteLine($"   Order Date: {order.OrderDate:yyyy-MM-dd} | Expected: {order.ExpectedDeliveryDate:yyyy-MM-dd}");
+                System.Console.WriteLine("   Items:");
 
-                foreach (var item in order.OrderItems)
+                // FIXES CS1061: order.OrderItems -> order.PurchaseOrderItems
+                foreach (var item in order.PurchaseOrderItems)
                 {
                     var productName = $"{item.ShoeColorVariation.Shoe.Name} ({item.ShoeColorVariation.ColorName})";
-                    System.Console.WriteLine($"      • {productName,-45} Qty: {item.QuantityOrdered,3} @ ${item.UnitCost,8:F2} = ${(item.QuantityOrdered * item.UnitCost),10:F2}");
+                    System.Console.WriteLine($"      • {productName,-45} Qty: {item.QuantityOrdered,3} @ ${item.UnitCost,8:F2} = ${(item.QuantityOrdered * item.UnitCost),10:F2}");
                 }
                 System.Console.WriteLine();
             }
@@ -189,7 +194,7 @@ namespace ShoeShop.Repository.Console
         static async Task TestCreatePurchaseOrder(ShoeShopDbContext context)
         {
             System.Console.WriteLine("┌─────────────────────────────────────────────────────────┐");
-            System.Console.WriteLine("│ TEST 6: Create New Purchase Order                      │");
+            System.Console.WriteLine("│ TEST 6: Create New Purchase Order                      │");
             System.Console.WriteLine("└─────────────────────────────────────────────────────────┘");
 
             var newOrder = new PurchaseOrder
@@ -197,7 +202,8 @@ namespace ShoeShop.Repository.Console
                 OrderNumber = $"PO-2025-TEST-{DateTime.Now.Ticks.ToString().Substring(10)}",
                 SupplierId = 1,
                 OrderDate = DateTime.Now,
-                ExpectedDate = DateTime.Now.AddDays(14),
+                // FIXES CS0117/CS1061: ExpectedDate -> ExpectedDeliveryDate
+                ExpectedDeliveryDate = DateTime.Now.AddDays(14),
                 Status = OrderStatus.Pending,
                 TotalAmount = 0
             };
@@ -227,24 +233,26 @@ namespace ShoeShop.Repository.Console
                 }
             };
 
-            newOrder.OrderItems = orderItems;
+            // FIXES CS1061: OrderItems -> PurchaseOrderItems
+            newOrder.PurchaseOrderItems = orderItems;
             newOrder.TotalAmount = orderItems.Sum(oi => oi.QuantityOrdered * oi.UnitCost);
 
             context.PurchaseOrders.Add(newOrder);
             await context.SaveChangesAsync();
 
             System.Console.WriteLine($"✓ Successfully created order: {newOrder.OrderNumber}");
-            System.Console.WriteLine($"   Supplier: Nike Wholesale");
-            System.Console.WriteLine($"   Total Items: {orderItems.Count}");
-            System.Console.WriteLine($"   Total Quantity: {orderItems.Sum(oi => oi.QuantityOrdered)} units");
-            System.Console.WriteLine($"   Total Amount: ${newOrder.TotalAmount:F2}");
-            System.Console.WriteLine($"   Expected Delivery: {newOrder.ExpectedDate:yyyy-MM-dd}\n");
+            System.Console.WriteLine($"   Supplier: Nike Wholesale");
+            System.Console.WriteLine($"   Total Items: {orderItems.Count}");
+            System.Console.WriteLine($"   Total Quantity: {orderItems.Sum(oi => oi.QuantityOrdered)} units");
+            System.Console.WriteLine($"   Total Amount: ${newOrder.TotalAmount:F2}");
+            // FIXES CS1061: ExpectedDate -> ExpectedDeliveryDate
+            System.Console.WriteLine($"   Expected Delivery: {newOrder.ExpectedDeliveryDate:yyyy-MM-dd}\n");
         }
 
         static async Task TestDisplayPullOuts(ShoeShopDbContext context)
         {
             System.Console.WriteLine("┌─────────────────────────────────────────────────────────┐");
-            System.Console.WriteLine("│ TEST 7: Display Pull-Out Requests                      │");
+            System.Console.WriteLine("│ TEST 7: Display Pull-Out Requests                      │");
             System.Console.WriteLine("└─────────────────────────────────────────────────────────┘");
 
             var pullOuts = await context.StockPullOuts
@@ -267,16 +275,16 @@ namespace ShoeShop.Repository.Console
                 };
 
                 System.Console.WriteLine($"{statusIcon} [{pullOut.Id}] {pullOut.ShoeColorVariation.Shoe.Brand} {pullOut.ShoeColorVariation.Shoe.Name} - {pullOut.ShoeColorVariation.ColorName}");
-                System.Console.WriteLine($"   Status: {pullOut.Status} | Quantity: {pullOut.Quantity} units");
-                System.Console.WriteLine($"   Reason: {pullOut.Reason}");
+                System.Console.WriteLine($"   Status: {pullOut.Status} | Quantity: {pullOut.Quantity} units");
+                System.Console.WriteLine($"   Reason: {pullOut.Reason}");
                 if (!string.IsNullOrEmpty(pullOut.ReasonDetails))
                 {
-                    System.Console.WriteLine($"   Details: {pullOut.ReasonDetails}");
+                    System.Console.WriteLine($"   Details: {pullOut.ReasonDetails}");
                 }
-                System.Console.WriteLine($"   Requested By: {pullOut.RequestedBy} | Date: {pullOut.PullOutDate:yyyy-MM-dd}");
+                System.Console.WriteLine($"   Requested By: {pullOut.RequestedBy} | Date: {pullOut.PullOutDate:yyyy-MM-dd}");
                 if (!string.IsNullOrEmpty(pullOut.ApprovedBy))
                 {
-                    System.Console.WriteLine($"   Approved By: {pullOut.ApprovedBy}");
+                    System.Console.WriteLine($"   Approved By: {pullOut.ApprovedBy}");
                 }
                 System.Console.WriteLine();
             }
@@ -285,7 +293,7 @@ namespace ShoeShop.Repository.Console
         static async Task TestCreatePullOut(ShoeShopDbContext context)
         {
             System.Console.WriteLine("┌─────────────────────────────────────────────────────────┐");
-            System.Console.WriteLine("│ TEST 8: Create New Pull-Out Request                    │");
+            System.Console.WriteLine("│ TEST 8: Create New Pull-Out Request                    │");
             System.Console.WriteLine("└─────────────────────────────────────────────────────────┘");
 
             var pullOut = new StockPullOut
@@ -308,27 +316,28 @@ namespace ShoeShop.Repository.Console
                 .FirstAsync(p => p.Id == pullOut.Id);
 
             System.Console.WriteLine($"✓ Successfully created pull-out request #{created.Id}");
-            System.Console.WriteLine($"   Product: {created.ShoeColorVariation.Shoe.Name} ({created.ShoeColorVariation.ColorName})");
-            System.Console.WriteLine($"   Reason: {created.Reason}");
-            System.Console.WriteLine($"   Quantity: {created.Quantity} units");
-            System.Console.WriteLine($"   Status: {created.Status}\n");
+            System.Console.WriteLine($"   Product: {created.ShoeColorVariation.Shoe.Name} ({created.ShoeColorVariation.ColorName})");
+            System.Console.WriteLine($"   Reason: {created.Reason}");
+            System.Console.WriteLine($"   Quantity: {created.Quantity} units");
+            System.Console.WriteLine($"   Status: {created.Status}\n");
         }
 
         static async Task TestReceivePurchaseOrder(ShoeShopDbContext context)
         {
             System.Console.WriteLine("┌─────────────────────────────────────────────────────────┐");
-            System.Console.WriteLine("│ TEST 9: Receive Purchase Order & Update Stock          │");
+            System.Console.WriteLine("│ TEST 9: Receive Purchase Order & Update Stock          │");
             System.Console.WriteLine("└─────────────────────────────────────────────────────────┘");
 
             var order = await context.PurchaseOrders
-                .Include(po => po.OrderItems)
+                // FIXES CS1061: OrderItems -> PurchaseOrderItems
+                .Include(po => po.PurchaseOrderItems)
                     .ThenInclude(oi => oi.ShoeColorVariation)
                         .ThenInclude(cv => cv.Shoe)
                 .FirstOrDefaultAsync(po => po.Status == OrderStatus.Pending || po.Status == OrderStatus.Confirmed);
 
             if (order == null)
             {
-                System.Console.WriteLine("⚠️  No pending orders to receive.\n");
+                System.Console.WriteLine("⚠️  No pending orders to receive.\n");
                 return;
             }
 
@@ -336,7 +345,8 @@ namespace ShoeShop.Repository.Console
             System.Console.WriteLine($"{"Product",-50} {"Before",10} {"Received",10} {"After",10}");
             System.Console.WriteLine(new string('─', 80));
 
-            foreach (var item in order.OrderItems)
+            // FIXES CS1061: order.OrderItems -> order.PurchaseOrderItems
+            foreach (var item in order.PurchaseOrderItems)
             {
                 var beforeStock = item.ShoeColorVariation.StockQuantity;
 
@@ -359,7 +369,7 @@ namespace ShoeShop.Repository.Console
         static async Task TestInventoryValueByBrand(ShoeShopDbContext context)
         {
             System.Console.WriteLine("┌─────────────────────────────────────────────────────────┐");
-            System.Console.WriteLine("│ TEST 10: Inventory Value Analysis by Brand             │");
+            System.Console.WriteLine("│ TEST 10: Inventory Value Analysis by Brand             │");
             System.Console.WriteLine("└─────────────────────────────────────────────────────────┘");
 
             var inventoryByBrand = await context.ShoeColorVariations
@@ -393,7 +403,7 @@ namespace ShoeShop.Repository.Console
         static async Task TestComplexQueries(ShoeShopDbContext context)
         {
             System.Console.WriteLine("┌─────────────────────────────────────────────────────────┐");
-            System.Console.WriteLine("│ TEST 11: Complex Database Queries                      │");
+            System.Console.WriteLine("│ TEST 11: Complex Database Queries                      │");
             System.Console.WriteLine("└─────────────────────────────────────────────────────────┘");
 
             System.Console.WriteLine("\n🏆 Top 5 Most Expensive Shoes:");
@@ -406,7 +416,7 @@ namespace ShoeShop.Repository.Console
 
             foreach (var shoe in expensiveShoes)
             {
-                System.Console.WriteLine($"   {shoe.Brand} {shoe.Name} - ${shoe.Price:F2}");
+                System.Console.WriteLine($"   {shoe.Brand} {shoe.Name} - ${shoe.Price:F2}");
             }
 
             System.Console.WriteLine("\n⏳ Pending Pull-Out Approvals:");
@@ -414,16 +424,16 @@ namespace ShoeShop.Repository.Console
                 .Include(p => p.ShoeColorVariation.Shoe)
                 .Where(p => p.Status == PullOutStatus.Pending)
                 .CountAsync();
-            System.Console.WriteLine($"   Total Pending: {pendingApprovals}");
+            System.Console.WriteLine($"   Total Pending: {pendingApprovals}");
 
             System.Console.WriteLine("\n📊 Inventory Statistics:");
             var totalModels = await context.Shoes.CountAsync(s => s.IsActive);
             var totalColors = await context.ShoeColorVariations.CountAsync(cv => cv.IsActive);
             var totalUnits = await context.ShoeColorVariations.Where(cv => cv.IsActive).SumAsync(cv => cv.StockQuantity);
 
-            System.Console.WriteLine($"   Shoe Models: {totalModels}");
-            System.Console.WriteLine($"   Color Variations: {totalColors}");
-            System.Console.WriteLine($"   Total Stock Units: {totalUnits:N0}");
+            System.Console.WriteLine($"   Shoe Models: {totalModels}");
+            System.Console.WriteLine($"   Color Variations: {totalColors}");
+            System.Console.WriteLine($"   Total Stock Units: {totalUnits:N0}");
 
             System.Console.WriteLine("\n📦 Purchase Orders by Status:");
             var ordersByStatus = await context.PurchaseOrders
@@ -433,7 +443,7 @@ namespace ShoeShop.Repository.Console
 
             foreach (var status in ordersByStatus)
             {
-                System.Console.WriteLine($"   {status.Status}: {status.Count}");
+                System.Console.WriteLine($"   {status.Status}: {status.Count}");
             }
 
             System.Console.WriteLine();
